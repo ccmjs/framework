@@ -32,31 +32,26 @@ ccm.start(component, config, area);
 ## 💡 Quick Example
 
 ```html
-<!DOCTYPE html>
-<meta charset="UTF-8">
-<body>
-
+<!doctype html>
 <script src="https://ccmjs.github.io/framework/ccm.js"></script>
-
-<script>
-const component = "https://ccmjs.github.io/quiz/ccm.quiz.mjs";
-
-const config = {
-  feedback: true,
-  questions: [
-    {
-      text: "Does this example work?",
-      input: "radio",
-      answers: [
-        { text: "Yes", correct: true },
-        { text: "No" }
-      ]
-    }
-  ]
-};
-
-ccm.start(component, config, document.body);
+<script type="module">
+  const component = "https://cdn.jsdelivr.net/gh/ccmjs/quiz@v1.0.0/ccm.quiz-1.0.0.mjs";
+  const config = {
+    questions: [
+      {
+        text: "Does this example work?",
+        type: "radio",
+        answers: [
+          { text: "Yes", correct: true },
+          { text: "No" }
+        ]
+      }
+    ]
+  };
+  const area = document.body;
+  ccm.start(component, config, area);
 </script>
+<body></body>
 ```
 
 This loads the quiz component dynamically, instantiates it, and renders it into the page.
