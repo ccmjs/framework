@@ -2,6 +2,19 @@
 
 Notable changes to the ccmjs framework are documented here, newest first.
 
+## 29.1.1
+
+### Fixed
+
+- `ccm.load()` reports each failed resource as an `Error`. For stylesheet,
+  image, and classic script load failures, its message includes the resource URL
+  and `error.cause` holds the original browser event. Synchronous resource
+  failures are collected alongside the other results when loading a group.
+- Sequential loads retain `null` results at their original positions.
+- Parallel loads retain an explicit `undefined` entry for a missing module
+  export, including at the end of the result array. This also applies when
+  another resource fails and the promise rejects with the collected results.
+
 ## 29.1.0
 
 ### Added

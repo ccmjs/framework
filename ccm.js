@@ -10,7 +10,7 @@
  * @author André Kless <andre.kless@web.de>
  * @copyright 2014–2026 André Kless
  * @license MIT
- * @version 29.1.0
+ * @version 29.1.1
  */
 
 {
@@ -33,7 +33,7 @@
      *
      * @returns {ccm.types.versionNr} Version number of ccmjs.
      */
-    version: () => "29.1.0",
+    version: () => "29.1.1",
 
     /**
      * Asynchronous Loading of Resources
@@ -50,7 +50,7 @@
      * @returns {Promise<*>} A promise that resolves with the loaded resources or rejects if loading of at least one resource fails.
      */
     load: async (...resources) => {
-      let results = []; // Stores the results of loaded resources.
+      const results = []; // Stores the results of loaded resources.
       let counter = 1; // Tracks the number of resources still loading.
       let failed = false; // Indicates if loading of at least one resource failed.
 
@@ -61,7 +61,7 @@
           // Handle sequential loading of resources.
           if (Array.isArray(resource)) {
             results[i] = [];
-            sequential(null);
+            sequential();
             return;
           }
 
@@ -88,11 +88,10 @@
            * If a resource fails to load, it marks the operation as failed but continues loading the remaining resources.
            * Nested arrays allow precise control over whether resources are loaded in parallel or sequentially.
            *
-           * @param {*} result - The result of the last successfully loaded resource.
+           * @param {*} [result] - The previous load's value or failure reason. Omitted on the initial call.
            */
           function sequential(result) {
-            // Add the result of the last loaded resource to the result array if it exists.
-            if (result !== null) results[i].push(result);
+            if (arguments.length > 0) results[i].push(result);
 
             // Check if all resources have been loaded; if so, then treat the loading of these resources as complete.
             if (!resource.length) return check();
@@ -386,19 +385,16 @@
            * @param {*} data - Loaded resource data
            */
           function success(data) {
-            // If the data is not defined, then treat the loading of this resource as complete.
-            if (data === undefined) return check();
-
             // Attempt to parse the data as JSON if it is not already an object.
             try {
-              if (typeof data !== "object") data = JSON.parse(data);
+              if (data !== undefined && typeof data !== "object") data = JSON.parse(data);
             } catch (e) {}
 
             // Process XML resources by parsing the data into an XML document.
             if (resource.type === "xml") data = new window.DOMParser().parseFromString(data, "text/xml");
 
-            // Update the result array with the processed data.
-            if (Array.isArray(results)) results[i] = data;
+            // A missing module export still occupies its resource's position.
+            results[i] = data;
 
             // Treat the loading of this resource as complete and check if all resources have been loaded.
             check();
@@ -433,8 +429,8 @@
          */
         function check() {
           if (--counter) return; // If there are still resources loading, wait for them to finish.
-          if (results.length <= 1) results = results[0]; // If only one resource was loaded, return it directly.
-          (failed ? reject : resolve)(results); // Resolve or reject the promise based on the loading status.
+          const result = resources.length <= 1 ? results[0] : results;
+          (failed ? reject : resolve)(result);
         }
       });
     },

@@ -1,6 +1,6 @@
 # <img src="favicon.svg" width="40" height="40" align="absmiddle" alt=""> ccmjs Framework
 
-![version](https://img.shields.io/badge/version-29.1.0-blue)
+![version](https://img.shields.io/badge/version-29.1.1-blue)
 ![License](https://img.shields.io/github/license/ccmjs/framework)
 ![Docs](https://img.shields.io/badge/docs-wiki-brightgreen)
 ![Build](https://img.shields.io/badge/build-none-lightgrey)
