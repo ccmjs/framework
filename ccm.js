@@ -40,6 +40,8 @@
      *
      * Loads resources such as HTML, CSS, images, JavaScript, modules, JSON, or XML asynchronously.
      * Supports sequential and parallel loading of resources.
+     * A single failed resource rejects with an Error. A group rejects with its results,
+     * including an Error for each failed resource.
      *
      * See [this wiki page]{@link https://github.com/ccmjs/framework/wiki/Loading-Resources}
      * to learn more about loading resources in ccmjs.
@@ -66,14 +68,18 @@
           // Convert string URLs to resource objects.
           if (typeof resource === "string") resource = { url: resource };
 
-          // By default, a resource is loaded in the <head> of the web page.
-          if (!resource.context) resource.context = document.head;
+          try {
+            // By default, a resource is loaded in the <head> of the web page.
+            if (!resource.context) resource.context = document.head;
 
-          // Handle loading in the Shadow DOM of a ccmjs instance.
-          if (ccm.helper.isInstance(resource.context)) resource.context = resource.context.element.parentNode;
+            // Handle loading in the Shadow DOM of a ccmjs instance.
+            if (ccm.helper.isInstance(resource.context)) resource.context = resource.context.element.parentNode;
 
-          // Determine and call the operation to load the resource based on its type or file extension.
-          Promise.resolve(getOperation()()).catch(error);
+            // Determine and call the operation to load the resource based on its type or file extension.
+            Promise.resolve(getOperation()()).catch(error);
+          } catch (cause) {
+            error(cause);
+          }
 
           /**
            * Recursively loads a resource one after the other.
@@ -219,9 +225,9 @@
               element.remove();
               success(resource.url);
             };
-            element.onerror = () => {
+            element.onerror = (event) => {
               element.remove();
-              error();
+              error(event);
             };
 
             resource.context.appendChild(element);
@@ -404,12 +410,12 @@
            * Marks the loading process as failed and updates the results array with an error object.
            * Triggers the next step in the loading process.
            */
-          function error(e) {
+          function error(cause) {
             // Indicate that at least one resource failed to load.
             failed = true;
 
-            // Add an error object to the `results` array for the failed resource, including its URL.
-            results[i] = e || new Error(`loading of ${resource.url} failed`);
+            // Preserve existing errors and attach other failure reasons (such as DOM events) as the cause.
+            results[i] = cause instanceof Error ? cause : new Error(`loading of ${resource.url} failed`, { cause });
 
             // Treat the loading of this resource as complete and check if all resources have been loaded, even if some failed.
             check();
